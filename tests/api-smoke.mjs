@@ -6,6 +6,7 @@ const health = await fetch(`${baseUrl}/health`);
 assert.equal(health.status, 200);
 const healthBody = await health.json();
 assert.equal(healthBody.status, "ok");
+assert.equal(healthBody.roll_no, "2503201001111");
 assert.equal(healthBody.rollNumber, "2503201001111");
 assert.equal(healthBody.problem, 2);
 assert.ok(healthBody.commit);

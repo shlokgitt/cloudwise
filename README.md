@@ -59,7 +59,7 @@ The response contains `recommendation.serviceModel`, `recommendation.deploymentM
 
 ### `GET /health`
 
-Returns `{ "status":"ok", "rollNumber":"2503201001111", "problem":2, "problemNumber":2, "commit":"local" }` by default. It does not query the database.
+Returns `{ "status":"ok", "roll_no":"2503201001111", "rollNumber":"2503201001111", "problem":2, "problemNumber":2, "commit":"local" }` by default. It does not query the database.
 
 ### Scenarios
 
