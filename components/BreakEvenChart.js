@@ -13,7 +13,7 @@ export default function BreakEvenChart({ costs }) {
     <p className="text-slate-400 text-sm mt-1">On-premise uses the ₹2,40,000 upfront purchase plus ₹3,000 monthly maintenance, storage and transfer.</p>
     <p className="text-sm mt-3">{data.breakEvenMonth === null ? "No break-even within 5 years." : `On-premise first costs less in month ${data.breakEvenMonth}.`}</p>
     <div className="h-72 mt-3"><ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data.points}><CartesianGrid stroke="#29364b" /><XAxis dataKey="month" tick={{ fill: "#94a3b8" }} label={{ value: "Months", position: "insideBottom", fill: "#94a3b8" }} /><YAxis tickFormatter={money} tick={{ fill: "#94a3b8" }} /><Tooltip formatter={money} /><Legend />
+      <LineChart data={data.points}><CartesianGrid stroke="#e2e8ee" /><XAxis dataKey="month" tick={{ fill: "#64748b" }} label={{ value: "Months", position: "insideBottom", fill: "#64748b" }} /><YAxis tickFormatter={money} tick={{ fill: "#64748b" }} /><Tooltip formatter={money} /><Legend />
         <Line dataKey="cloud" name="Best cloud monthly option" stroke="#60a5fa" dot={false} />
         <Line dataKey="onPremise" name="On-premise (upfront model)" stroke="#34d399" dot={false} />
         {data.breakEvenMonth !== null && <ReferenceLine x={data.breakEvenMonth} stroke="#fbbf24" strokeDasharray="4 4" label="Break-even" />}

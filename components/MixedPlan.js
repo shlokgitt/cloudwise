@@ -25,7 +25,7 @@ export default function MixedPlan({ scaling, hourlyPrice }) {
       <Metric title="All on-demand / all reserved" value={`${money(allDemand)} / ${money(allReserved)}`} />
     </div>
     <div className="h-56 mt-4"><ResponsiveContainer width="100%" height="100%">
-      <BarChart data={chartData}><CartesianGrid stroke="#29364b" /><XAxis dataKey="plan" tick={{ fill: "#94a3b8", fontSize: 11 }} /><YAxis tick={{ fill: "#94a3b8" }} /><Tooltip formatter={money} /><Bar dataKey="monthly" name="Monthly compute cost" fill="#60a5fa" /></BarChart>
+      <BarChart data={chartData}><CartesianGrid stroke="#e2e8ee" /><XAxis dataKey="plan" tick={{ fill: "#64748b", fontSize: 11 }} /><YAxis tick={{ fill: "#64748b" }} /><Tooltip formatter={money} /><Bar dataKey="monthly" name="Monthly compute cost" fill="#176b63" radius={[5, 5, 0, 0]} /></BarChart>
     </ResponsiveContainer></div>
   </section>;
 }

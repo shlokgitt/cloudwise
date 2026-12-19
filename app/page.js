@@ -18,25 +18,38 @@ const initialForm = {
 
 export default function Home() {
   const [form, setForm] = useState(initialForm);
+  const [selectedTemplate, setSelectedTemplate] = useState("College ERP");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [scenarioName, setScenarioName] = useState("My CloudWise Scenario");
   const [scenarioUrl, setScenarioUrl] = useState("");
+  const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
 
   function update(field, value) {
     setForm(current => ({ ...current, [field]: value }));
+    setSelectedTemplate("Custom workload");
+    setNotice("");
   }
 
   function useTemplate(name) {
-    setForm({ ...WORKLOAD_TEMPLATES[name], instanceCapacity: CONFIG.defaultSimulatorCapacity, trafficCurve: [...WORKLOAD_TEMPLATES[name].traffic] });
+    const template = WORKLOAD_TEMPLATES[name];
+    setForm({ ...template, appName: template.name, instanceCapacity: CONFIG.defaultSimulatorCapacity, trafficCurve: [...template.traffic] });
+    setSelectedTemplate(name);
     setResult(null);
     setError("");
+    setNotice("");
+    setSaveError("");
+    setScenarioUrl("");
   }
 
   async function estimate() {
     setError("");
+    setNotice("");
+    setSaveError("");
     setScenarioUrl("");
     const numeric = ["users", "storageGB", "dataOutGB"];
     for (const field of numeric) {
@@ -69,8 +82,9 @@ export default function Home() {
   }
 
   async function saveScenario() {
-    if (!result) return;
-    setError("");
+    if (!result || saving || scenarioUrl) return;
+    setSaveError("");
+    setSaving(true);
     try {
       const response = await fetch("/api/scenarios", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -80,7 +94,9 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Could not save scenario.");
       setScenarioUrl(`${location.origin}${data.url}`);
     } catch (issue) {
-      setError(issue.message);
+      setSaveError(issue.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -103,38 +119,44 @@ export default function Home() {
       publicTraffic: /public traffic|public users|internet facing/.test(text),
       customCode: !/no custom code|ready[- ]made product|off[- ]the[- ]shelf/.test(text)
     }));
-    setError("Rule-based fill applied where numbers and keywords were recognized. Review and edit every field.");
+    setSelectedTemplate("Custom workload");
+    setNotice("Recognized values filled. Review and edit all fields before estimating.");
   }
 
   return <main className="max-w-7xl mx-auto p-5 md:p-8">
-    <header className="flex flex-wrap justify-between items-center gap-4 mb-8">
-      <div>
-        <p className="text-blue-400 font-semibold tracking-widest text-xs">ABES CLOUD HACKATHON 2026 · PROBLEM 2</p>
-        <h1 className="text-4xl font-bold mt-2">CloudWise<span className="text-blue-400">.</span></h1>
-        <p className="text-slate-400 mt-2">Cloud service model and cost advisor</p>
+    <header className="site-header mb-8">
+      <div className="brand-lockup">
+        <div className="brand-mark" aria-hidden="true">CW</div>
+        <div><p className="brand-kicker">ABES Cloud Hackathon · Problem 2</p><h1 className="brand-title">CloudWise</h1></div>
       </div>
-      <nav className="flex flex-wrap gap-2 text-sm">
-        <a className="btn-secondary" href="/how-we-decide">How we decide</a>
-        <a className="btn-secondary" href="/scenarios">Scenarios</a>
-        <a className="btn-secondary" href="/compare">Compare</a>
-        <a className="btn-secondary" href="/health" target="_blank">Health</a>
+      <nav className="site-nav" aria-label="Main navigation">
+        <a className="nav-link" href="/how-we-decide">Decision rules</a>
+        <a className="nav-link" href="/scenarios">Scenarios</a>
+        <a className="nav-link" href="/compare">Compare</a>
+        <a className="nav-link" href="/health" target="_blank" rel="noreferrer">API health</a>
       </nav>
     </header>
 
-    <section className="panel p-5 mb-5">
-      <h2 className="text-lg font-bold">Start from a workload template</h2>
-      <div className="flex flex-wrap gap-2 mt-3">{Object.keys(WORKLOAD_TEMPLATES).map(name =>
-        <button key={name} className="btn-secondary" type="button" onClick={() => useTemplate(name)}>{name}</button>)}</div>
-      <label className="block text-sm mt-4 mb-1">Describe your app (offline rule-based fill)</label>
-      <div className="flex flex-wrap gap-2">
-        <textarea className="field min-h-20 flex-1" value={description} onChange={event => setDescription(event.target.value)} placeholder="Example: 800 users, 100 GB storage, 50 GB data transfer, needs OS control" />
-        <button className="btn-secondary self-start" type="button" onClick={parseDescription}>Fill recognized fields</button>
+    <section className="panel p-5 md:p-6 mb-5">
+      <div className="flex flex-wrap justify-between items-start gap-3">
+        <div><p className="brand-kicker">Start with a typical workload</p><h2 className="text-lg font-bold mt-1">Choose a template</h2></div>
+        <span className="text-xs text-slate-500">Selected: {selectedTemplate}</span>
       </div>
+      <div className="flex flex-wrap gap-2 mt-4">{Object.keys(WORKLOAD_TEMPLATES).map(name =>
+        <button key={name} aria-pressed={selectedTemplate === name} className="template-chip" type="button" onClick={() => useTemplate(name)}>{name}</button>)}</div>
+      <details className="mt-5">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-400">Or describe your app for a quick form fill</summary>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <textarea className="field min-h-20 flex-1" value={description} onChange={event => setDescription(event.target.value)} placeholder="Example: 800 users, 100 GB storage, 50 GB data transfer, needs OS control" />
+          <button className="btn-secondary self-start" type="button" onClick={parseDescription}>Fill recognized fields</button>
+        </div>
+        <p className="text-xs text-slate-500 mt-2">Offline keyword parsing only. Review and edit the fields before estimating.</p>
+      </details>
     </section>
 
     <section className="grid lg:grid-cols-3 gap-5">
       <div className="panel p-5">
-        <h2 className="text-xl font-bold mb-4">Workload details</h2>
+        <p className="brand-kicker">Inputs</p><h2 className="text-xl font-bold mt-1 mb-4">Workload details</h2>
         <label className="block text-sm mb-1">Application name</label>
         <input className="field mb-3" value={form.appName} onChange={event => update("appName", event.target.value)} />
         <div className="grid grid-cols-2 gap-3">
@@ -171,8 +193,7 @@ export default function Home() {
     </section>
 
     {error && <div role="alert" className="panel p-4 mt-5 text-sm text-amber-300 break-all">{error}</div>}
-    {scenarioUrl && <div className="panel p-4 mt-5 text-sm">Scenario saved: <a className="text-blue-300 underline" href={scenarioUrl}>{scenarioUrl}</a></div>}
-
+    {notice && <p role="status" className="text-sm text-slate-500 mt-4">{notice}</p>}
     {result && <>
       <section className="grid md:grid-cols-2 gap-5 mt-6">
         {[["Recommended service model", result.recommendation.serviceModel], ["Recommended deployment model", result.recommendation.deploymentModel]].map(([label, value]) =>
@@ -221,8 +242,10 @@ export default function Home() {
 
       <section className="panel p-5 mt-5">
         <h2 className="text-xl font-bold">Save this scenario</h2>
-        <div className="flex flex-wrap gap-3 mt-3"><input className="field flex-1 min-w-48" value={scenarioName} onChange={event => setScenarioName(event.target.value)} />
-          <button className="btn" type="button" onClick={saveScenario}>Save to database</button></div>
+        <div className="flex flex-wrap gap-3 mt-3"><input className="field flex-1 min-w-48" value={scenarioName} onChange={event => { setScenarioName(event.target.value); setScenarioUrl(""); }} />
+          <button className="btn" type="button" onClick={saveScenario} disabled={saving || Boolean(scenarioUrl)}>{saving ? "Saving…" : scenarioUrl ? "Saved" : "Save scenario"}</button></div>
+        {scenarioUrl && <p role="status" className="text-sm text-green-300 mt-3">Saved successfully. <a className="underline" href={scenarioUrl}>Open or share this scenario</a></p>}
+        {saveError && <p role="alert" className="text-sm text-red-400 mt-3">{saveError}</p>}
         <p className="text-slate-400 text-xs mt-2">Requires a configured PostgreSQL DATABASE_URL.</p>
       </section>
     </>}
