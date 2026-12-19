@@ -1,0 +1,12 @@
+flowchart LR
+  Browser[Browser]
+  GitHub[GitHub repository]
+  Vercel[Next.js on Vercel<br/>Pages + serverless API routes]
+  Neon[(Neon PostgreSQL)]
+
+  Browser -->|Pages and forms| Vercel
+  Browser -->|GET /health| Vercel
+  Browser -->|POST /api/estimate| Vercel
+  Browser -->|/api/scenarios| Vercel
+  Vercel -->|Parameterized SQL| Neon
+  GitHub -->|CI/CD deployment| Vercel
