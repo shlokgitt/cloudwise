@@ -2,10 +2,10 @@
 
 CloudWise is a JavaScript/Next.js service-model and cost advisor for the Cloud Hackathon 2026. It uses a fictional ABES Cloud rate card; every estimate is simulated and is not a real cloud bill.
 
-**Roll number:** 2503201001111  
-**Problem number:** 2  
-**Live URL:** Not deployed from this workspace  
-**GitHub URL:** Not available; this workspace is not a Git repository.
+**Roll number:** 2503201001111
+**Problem number:** 2
+**Live URL:** https://cloudwise-phi-two.vercel.app
+**GitHub URL:** https://github.com/shlokgitt/cloudwise
 
 ## Features
 
@@ -90,18 +90,28 @@ Run the pure calculation tests with:
 ```powershell
 npm test
 npm run build
+$env:BASE_URL = "https://cloudwise-phi-two.vercel.app"
+npm run test:api
 ```
 
-Tests cover reference costs, instance sizing, scale delay and spike breaches, cost response shape/validation, recommendation rules, mixed-plan comparison, and break-even data.
+Tests cover reference costs, instance sizing, scale delay and spike breaches, cost response shape/validation, recommendation rules, mixed-plan comparison, break-even data, and valid PDF generation. The HTTP smoke test also checks saved-scenario detail, not-found, and comparison routes when the database contains saved scenarios; it does not create new scenarios.
+
+## Handling 800 simultaneous users
+
+The estimate and health APIs are stateless: requests do not depend on server memory, so Vercel can run separate function instances as traffic arrives. The health endpoint does not query PostgreSQL. Estimate calculations are performed from each request body and do not call a paid external API.
+
+Scenario reads and writes use Neon through `@neondatabase/serverless` and the pooled `DATABASE_URL`, so database connections can be multiplexed rather than opening a long-lived connection per visitor. Scenario requests still depend on Neon availability, compute limits, and database connection capacity; Vercel also enforces plan-specific function concurrency, execution, and bandwidth limits.
+
+This project has not been load-tested with 800 concurrent users. The architecture is stateless and designed to scale within the selected Vercel/Neon plan limits, but **800 concurrent users are not a measured or guaranteed capacity**. A real submission should run a controlled load test and review the current provider quotas before making capacity claims.
 
 ## Documentation and demo
 
 - Architecture image and Mermaid source: `docs/architecture.png`, `docs/architecture.mmd`
-- Demo walkthrough: `docs/DEMO_SCRIPT.md`
+- Demo walkthrough script (not a recorded video): `docs/DEMO_SCRIPT.md`
 - Viva notes: `docs/VIVA_NOTES.md`
 
 ## Deployment / known limitations
 
-The app is not deployed from this workspace and no public repository, Vercel project, or PostgreSQL URL was supplied. To deploy, push to a public GitHub repository, import it into Vercel, and set `DATABASE_URL` and (optionally) `ROLL_NUMBER` in Vercel project settings. Run the live tests for `/health`, `/api/estimate`, scenario persistence, scenario loading, and comparison. Keep the site available for the required evaluation period and do not redeploy after the deadline.
+The public GitHub repository is connected to Vercel, and the deployed app is connected to Neon. The live smoke checks returned 200 for `/`, `/health`, `/api/estimate`, `/api/scenarios`, `/scenarios`, `/scenario/{id}`, and `/compare?a={id}&b={id}`; two saved scenarios were present during the check. These checks confirm routes and persistence are reachable, but are not a load test or a full browser test of every chart/PDF download interaction.
 
-Scenarios are unavailable until a database is configured. Rule-based description fill only recognizes common English keywords and numbers and is not an AI model. The simulator and prices are simplified educational estimates, not production capacity or financial advice.
+Locally, scenario saving requires `DATABASE_URL` in `.env.local`; the hosted app uses Vercel environment variables. Rule-based description fill only recognizes common English keywords and numbers and is not an AI model. The simulator and prices are simplified educational estimates, not production capacity or financial advice.
