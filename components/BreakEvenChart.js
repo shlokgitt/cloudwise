@@ -14,9 +14,9 @@ export default function BreakEvenChart({ costs }) {
     <p className="text-sm mt-3">{data.breakEvenMonth === null ? "No break-even within 5 years." : `On-premise first costs less in month ${data.breakEvenMonth}.`}</p>
     <div className="h-72 mt-3"><ResponsiveContainer width="100%" height="100%">
       <LineChart data={data.points}><CartesianGrid stroke="#e2e8ee" /><XAxis dataKey="month" tick={{ fill: "#64748b" }} label={{ value: "Months", position: "insideBottom", fill: "#64748b" }} /><YAxis tickFormatter={money} tick={{ fill: "#64748b" }} /><Tooltip formatter={money} /><Legend />
-        <Line dataKey="cloud" name="Best cloud monthly option" stroke="#60a5fa" dot={false} />
-        <Line dataKey="onPremise" name="On-premise (upfront model)" stroke="#34d399" dot={false} />
-        {data.breakEvenMonth !== null && <ReferenceLine x={data.breakEvenMonth} stroke="#fbbf24" strokeDasharray="4 4" label="Break-even" />}
+        <Line dataKey="cloud" name="Best cloud monthly option" stroke="#0066cc" dot={false} />
+        <Line dataKey="onPremise" name="On-premise (upfront model)" stroke="#810831" dot={false} />
+        {data.breakEvenMonth !== null && <ReferenceLine x={data.breakEvenMonth} stroke="#5a122c" strokeDasharray="4 4" label="Break-even" />}
       </LineChart>
     </ResponsiveContainer></div>
   </section>;
